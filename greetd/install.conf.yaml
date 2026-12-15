@@ -1,0 +1,9 @@
+- shell:
+    - description: Install greetd and ReGreet configuration
+      command: |
+        test "$(uname -s)" = Linux &&
+        sudo install -Dm644 greetd/config.toml /etc/greetd/config.toml &&
+        sudo install -Dm644 greetd/regreet.toml /etc/greetd/regreet.toml
+      stdin: true
+      stdout: true
+      stderr: true

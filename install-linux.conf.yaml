@@ -1,13 +1,27 @@
 - shell:
     - description: Install acpi configuration
       command: |
-        sudo install -Dm755 acpi/brightness.sh /etc/acpi/brightness.sh
+        sudo install -Dm755 acpi/brightness.sh /etc/acpi/brightness.sh &&
         sudo install -Dm644 acpi/events/brightness /etc/acpi/events/brightness
       stdin: true
       stdout: true
       stderr: true
-    - description: Install greetd configuration
-      command: |
-        sudo install -Dm644 greetd/config.toml /etc/greetd/config.toml
-        sudo install -Dm644 greetd/regreet.toml /etc/greetd/regreet.toml
-
+- defaults:
+    link:
+        create: true
+- link:
+    ~/.config/rofi: rofi
+    ~/.config/autorandr: autorandr
+    ~/.emacs.d/lisp: emacs/lisp
+    ~/.emacs.d/my-lisp: emacs/my-lisp
+    ~/.emacs.d/themes: emacs/themes
+    ~/.emacs.d/init.el: emacs/init.el
+    ~/.config/alacritty/alacritty.toml:
+    ~/.config/picom.conf:
+    ~/.config/i3:
+    ~/.config/hypr:
+    ~/.config/waybar:
+    ~/.config/polybar:
+    ~/.config/dunst/dunstrc:
+    ~/.config/betterlockscreenrc:
+    ~/.xbindkeysrc: xbindkeys

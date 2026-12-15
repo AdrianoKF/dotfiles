@@ -10,9 +10,8 @@ DOTBOT_BIN="${DOTBOT_DIR}/bin/dotbot"
 _install() {
     local config=$1
     shift
-    local args=("$@")
 
-    "${DOTBOT_BIN}" -d "${BASEDIR}" -c "${config}" "${args[@]}"
+    "${DOTBOT_BIN}" -d "${BASEDIR}" -c "${config}" "$@"
 }
 
 cd "${BASEDIR}"
@@ -24,24 +23,26 @@ git submodule update --init --recursive "${DOTBOT_DIR}"
 "${DOTBOT_BIN}" --version
 
 # Install main config
-_install "$MAIN_CONFIG" "${@}"
+_install "$MAIN_CONFIG" "$@"
 
 # Linux-specific config (install-linux.conf.yaml)
 if [[ "$(uname -s)" == "Linux" ]]; then
     LINUX_CONFIG="install-linux.conf.yaml"
     echo "Installing Linux-specific dotfiles from ${LINUX_CONFIG}."
-    _install "$LINUX_CONFIG" "${@}"
-fi
+    _install "$LINUX_CONFIG" "$@"
 
-# Arch/Manjaro-specific config (install-arch.conf.yaml)
-OS_ID=$(grep -oP '(?<=^ID=).+' /etc/os-release | tr -d '"')
-if [[ "$OS_ID" == "arch" || "$OS_ID" == "manjaro" ]]; then
-    echo "Installing packages for Arch-based systems."
-    ./packages/arch.sh
-
-    ARCH_CONFIG="install-arch.conf.yaml"
-    echo "Installing additional dotfiles for Arch-based systems from ${ARCH_CONFIG}."
-    _install "$ARCH_CONFIG" "${@}"
+    # Arch/Manjaro-specific config (install-arch.conf.yaml)
+    if [[ -r /etc/os-release ]]; then
+        OS_ID=$(
+            source /etc/os-release
+            printf '%s' "${ID:-}"
+        )
+        if [[ "$OS_ID" == "arch" || "$OS_ID" == "manjaro" ]]; then
+            ARCH_CONFIG="install-arch.conf.yaml"
+            echo "Applying Arch-based setup from ${ARCH_CONFIG}."
+            _install "$ARCH_CONFIG" "$@"
+        fi
+    fi
 fi
 
 # Host-specific dotfiles (pattern: install-[HOSTNAME].conf.yaml)
@@ -49,5 +50,5 @@ HOSTNAME=$(hostname)
 HOST_CONFIG="install-$HOSTNAME.conf.yaml"
 if [[ -f "$HOST_CONFIG" ]]; then
     echo "Installing host-specific dotfiles from ${HOST_CONFIG}"
-    _install "$HOST_CONFIG" "${@}"
+    _install "$HOST_CONFIG" "$@"
 fi

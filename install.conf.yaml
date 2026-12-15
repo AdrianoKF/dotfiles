@@ -20,21 +20,6 @@
     ~/.config/nvim: nvim
     ~/.config/git/ignore: gitignore-global
     ~/.config/direnv/direnvrc:
-    ~/.config/rofi: rofi
-    ~/.config/autorandr: autorandr
-    ~/.emacs.d/lisp: emacs/lisp
-    ~/.emacs.d/my-lisp: emacs/my-lisp
-    ~/.emacs.d/themes: emacs/themes
-    ~/.emacs.d/init.el: emacs/init.el
-    ~/.config/alacritty/alacritty.toml:
-    ~/.config/picom.conf:
-    ~/.config/i3:
-    ~/.config/hypr:
-    ~/.config/waybar:
-    ~/.config/polybar:
-    ~/.config/dunst/dunstrc:
-    ~/.config/betterlockscreenrc:
-    ~/.xbindkeysrc: xbindkeys
 # Match Zsh's config directory whether XDG_CONFIG_HOME is set or unset.
 - defaults:
     link:

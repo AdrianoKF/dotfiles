@@ -1,2 +1,10 @@
+- shell:
+    - description: Install packages for Arch-based systems
+      command: ./packages/arch.sh
+      stdin: true
+      stdout: true
+      stderr: true
 - link:
-   ~/.config/yay/config.json: yay.json
+    ~/.config/yay/config.json:
+        path: yay.json
+        create: true
