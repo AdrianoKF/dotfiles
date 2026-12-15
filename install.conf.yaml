@@ -20,6 +20,8 @@
     ~/.config/nvim: nvim
     ~/.config/git/ignore: gitignore-global
     ~/.config/direnv/direnvrc:
+    ~/.config/ghostty/config: ghostty
+    ~/.config/helix:
 # Match Zsh's config directory whether XDG_CONFIG_HOME is set or unset.
 - defaults:
     link:
