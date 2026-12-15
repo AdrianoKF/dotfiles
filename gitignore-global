@@ -4,3 +4,7 @@
 **/.DS_Store
 .python-version
 *.code-workspace
+
+**/.claude/settings.local.json
+
+.superpowers
