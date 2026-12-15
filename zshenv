@@ -1,3 +1,6 @@
+# Keep the first occurrence of each directory in PATH.
+typeset -U path
+
 # Poetry PATH setup
 if [[ -d "$HOME/.poetry/bin" ]]; then
 	export PATH="$HOME/.poetry/bin:$PATH"
@@ -8,10 +11,16 @@ if [[ -d "$HOME/go/bin" ]]; then
 	export PATH="$HOME/go/bin:$PATH"
 fi
 
-
 # Yarn PATH setup
 if [[ -d "$HOME/.yarn" ]]; then
-	export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+	path=("$HOME/.yarn/bin" "$HOME/.config/yarn/global/node_modules/.bin" "${path[@]}")
+fi
+
+if [[ -o interactive && -x /usr/bin/yarn ]]; then
+	if _yarn_global_bin=$(yarn global bin) && [[ -n $_yarn_global_bin ]]; then
+		path=("$_yarn_global_bin" "${path[@]}")
+	fi
+	unset _yarn_global_bin
 fi
 
 # NPM PATH setup
@@ -20,12 +29,11 @@ if [[ -d "$HOME/node_modules" ]]; then
 fi
 
 # Kubectl Krew PATH setup
-if [[ -d "$HOME/.krew/bin" ]]; then
-	export PATH="${HOME}/.krew/bin:$PATH"
+if [[ -d "${KREW_ROOT:-$HOME/.krew}/bin" ]]; then
+	path=("${KREW_ROOT:-$HOME/.krew}/bin" "${path[@]}")
 fi
 
-# VIM as default editor
-export EDITOR=vim
+export EDITOR="code -w"
 
 # Fix gcloud warning
 #   To increase the performance of the tunnel, consider installing NumPy. For instructions,
@@ -38,3 +46,9 @@ export CLOUDSDK_PYTHON_SITEPACKAGES=1.
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 
 export QT_QPA_PLATFORMTHEME=qt5ct
+
+# Squelch pipx warning about home directory path containing spaces
+export PIPX_HOME_ALLOW_SPACE=1
+
+# Don't show brew hints
+export HOMEBREW_NO_ENV_HINTS=1

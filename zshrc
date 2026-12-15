@@ -1,3 +1,5 @@
+# source $HOMEBREW_PREFIX/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
+
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
@@ -41,7 +43,7 @@ prompt_context(){}
 # ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
-# COMPLETION_WAITING_DOTS="true"
+COMPLETION_WAITING_DOTS="true"
 
 # Uncomment the following line if you want to disable marking untracked files
 # under VCS as dirty. This makes repository status check for large repositories
@@ -67,45 +69,50 @@ prompt_context(){}
 plugins=(
   git
   ssh-agent
-  emacs
   docker
   docker-compose
   helm
   kubectl
   kube-ps1
   golang
+  autojump
+  virtualenv
+  zsh-autosuggestions
 )
 
-source $ZSH/oh-my-zsh.sh
+# Platform and host-specific configuration
+_zsh_config="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
+case $OSTYPE in
+    darwin*) _zsh_os=darwin ;;
+    linux*)  _zsh_os=linux ;;
+    *)       _zsh_os= ;;
+esac
 
-# User configuration
+if [[ -n $_zsh_os && -r "$_zsh_config/os/$_zsh_os.zsh" ]]; then
+    source "$_zsh_config/os/$_zsh_os.zsh"
+fi
 
-# export MANPATH="/usr/local/man:$MANPATH"
+for _cfg in \
+    "$_zsh_config/hosts/${HOST%%.*}.zsh" \
+    "$HOME/.zshrc.local.pre"
+do
+    [[ -r "$_cfg" ]] && source "$_cfg"
+done
 
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+    source "$ZSH/oh-my-zsh.sh"
+fi
 
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
+if [[ $ZSH_THEME == agnoster && -r "$_zsh_config/agnoster-prompt-color.zsh" ]] &&
+   (( $+functions[prompt_segment] )); then
+    source "$_zsh_config/agnoster-prompt-color.zsh"
+fi
 
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+if [[ -n $_zsh_os && -r "$_zsh_config/os/$_zsh_os.post.zsh" ]]; then
+    source "$_zsh_config/os/$_zsh_os.post.zsh"
+fi
 
-# ssh
-# export SSH_KEY_PATH="~/.ssh/rsa_id"
-
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
+unset _cfg _zsh_config _zsh_os
 
 export PATH="$PATH:$HOME/.local/bin"
 
@@ -114,56 +121,47 @@ if [[ -f ${HOME}/.cargo/env ]]; then
   source ${HOME}/.cargo/env
 fi
 
-if [[ -d ${HOME}/miniconda3 ]]; then
-	# >>> conda initialize >>>
-	# !! Contents within this block are managed by 'conda init' !!
-	__conda_setup="$('/home/adriano/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-	if [ $? -eq 0 ]; then
-	    eval "$__conda_setup"
-	else
-	    if [ -f "/home/adriano/miniconda3/etc/profile.d/conda.sh" ]; then
-# . "/home/adriano/miniconda3/etc/profile.d/conda.sh"  # commented out by conda initialize
-	    else
-# export PATH="/home/adriano/miniconda3/bin:$PATH"  # commented out by conda initialize
-	    fi
-	fi
-	unset __conda_setup
-	# <<< conda initialize <<<
-fi
-
-## Yarn path
-if [ -x "/usr/bin/yarn" ]; then
-  export PATH="$(yarn global bin):$PATH"
-fi
-
 # fzf keybindings / completion
-if [[ -d /usr/share/fzf ]]; then
-  . /usr/share/fzf/completion.zsh
-  . /usr/share/fzf/key-bindings.zsh
+if [[ -r ~/.fzf.zsh ]]; then
+  source ~/.fzf.zsh
+elif [[ $OSTYPE == linux* ]]; then
+  [[ -r /usr/share/fzf/completion.zsh ]] && source /usr/share/fzf/completion.zsh
+  [[ -r /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
 fi
 
 ## kube-ps1 integration
 KUBE_PS1_SYMBOL_ENABLE=false
-RPROMPT='$(kube_ps1)'
 
-# Set Agnoster prompt color based on hostname
-function host_prompt_color() {
-  local host="${HOST:-$(hostname)}"
-  local hash=0
-  local i char
-  local -a colors=(24 31 37 64 70 94 100 130 136 166 172 178)
+# Drop RPROMPT for now, since it interferes with Copilot terminal
+# RPROMPT='$(kube_ps1)'
 
-  for (( i = 1; i <= ${#host}; i++ )); do
-    char=$(printf '%d' "'${host[i]}")
-    hash=$(( (hash * 33 + char) % 100000 ))
-  done
+if (( $+commands[gh] && $+functions[compdef] )); then
+  source <(gh completion -s zsh)
+fi
 
-  echo "${colors[$(( (hash % ${#colors[@]}) + 1 ))]}"
+autoload -Uz bracketed-paste-magic
+zle -N bracketed-paste bracketed-paste-magic
+
+function remove_trailing_prompt {
+  PASTED=$(sed -e "s/^\$ //g" <<<"$PASTED")
 }
+zle -N remove_trailing_prompt
 
-function prompt_dir() {
-  local bg
-  bg=$(host_prompt_color)
-  prompt_segment "$bg" white '%~'
-}
+zstyle ':bracketed-paste-magic' paste-init remove_trailing_prompt
 
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+if [[ -n ${PNPM_HOME:-} && ":${PATH}:" != *":${PNPM_HOME}:"* ]]; then
+  export PATH="$PNPM_HOME:$PATH"
+fi
+
+if (( $+commands[direnv] )); then
+  eval "$(direnv hook zsh)"
+fi
+
+# Final local overrides
+if [[ -r ~/.zshrc.local ]]; then
+  source ~/.zshrc.local
+fi
