@@ -38,7 +38,10 @@ layout_pyenv() {
 }
 
 layout_python_uv() {
-  local python=${1:-python}
+  local python=${1:-}
+  if [[ -z $python ]]; then
+    python=$(uv python find --system) || return 1
+  fi
   [[ $# -gt 0 ]] && shift
   unset PYTHONHOME
   local python_version
