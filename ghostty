@@ -4,6 +4,8 @@ theme = "Builtin Tango Dark"
 macos-option-as-alt = true
 
 # background-opacity = 0.9
+# Avoid high I/O wait on Linux with io_uring. See https://github.com/ghostty-org/ghostty/discussions/10700
+async-backend = epoll
 background = 000000
 
 # font-family = "Source Code Pro Medium for Powerline"
