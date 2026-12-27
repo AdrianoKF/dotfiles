@@ -3,6 +3,7 @@ zsh
 rofi
 dmenu
 rofimoji
+noto-fonts-emoji
 network-manager-applet
 blueman
 redshift
