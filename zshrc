@@ -68,7 +68,6 @@ COMPLETION_WAITING_DOTS="true"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
   git
-  ssh-agent
   docker
   docker-compose
   helm
@@ -164,4 +163,13 @@ fi
 # Final local overrides
 if [[ -r ~/.zshrc.local ]]; then
   source ~/.zshrc.local
+fi
+
+# Let Ctrl+C cancel the SSH prompt after the shell has initialized.
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+  if [[ -r "$ZSH_CUSTOM/plugins/ssh-agent/ssh-agent.plugin.zsh" ]]; then
+    source "$ZSH_CUSTOM/plugins/ssh-agent/ssh-agent.plugin.zsh"
+  elif [[ -r "$ZSH/plugins/ssh-agent/ssh-agent.plugin.zsh" ]]; then
+    source "$ZSH/plugins/ssh-agent/ssh-agent.plugin.zsh"
+  fi
 fi
